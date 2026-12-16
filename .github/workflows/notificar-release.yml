@@ -1,0 +1,51 @@
+name: Notificar nueva versión de CodeQuest
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  notificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener enlace del APK
+        id: apk
+        env:
+          RELEASE_ASSETS: ${{ toJson(github.event.release.assets) }}
+        run: |
+          APK_URL=$(printf '%s' "$RELEASE_ASSETS" | jq -r '[.[] | select(.name | ascii_downcase | endswith(".apk"))][0].browser_download_url // empty')
+          if [ -z "$APK_URL" ]; then
+            echo "La Release no contiene ningún archivo APK."
+            exit 1
+          fi
+          echo "url=$APK_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Enviar notificación al backend
+        env:
+          WEBHOOK_SECRET: ${{ secrets.RELEASE_WEBHOOK_SECRET }}
+          VERSION: ${{ github.event.release.tag_name }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          APK_URL: ${{ steps.apk.outputs.url }}
+        run: |
+          if [ -z "$WEBHOOK_SECRET" ]; then
+            echo "Falta configurar el secreto RELEASE_WEBHOOK_SECRET."
+            exit 1
+          fi
+
+          jq -n \
+            --arg tag_name "$VERSION" \
+            --arg name "$RELEASE_NAME" \
+            --arg html_url "$RELEASE_URL" \
+            --arg apk_url "$APK_URL" \
+            '{tag_name:$tag_name,name:$name,html_url:$html_url,apk_url:$apk_url}' > payload.json
+
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --header "x-release-secret: $WEBHOOK_SECRET" \
+            --data-binary @payload.json \
+            https://codequest-api-6bmw.onrender.com/api/notificaciones/release
