@@ -1,7 +1,7 @@
 // Configuración de la página.
 export const config = {
-  githubUser: "codecuest",
-  githubRepo: "codequest-web",
+ githubUser: "codequestapk",
+githubRepo: "CodeQuest",
 };
 
 export function isConfigured() {
