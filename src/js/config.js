@@ -1,7 +1,7 @@
 // Configuración de la página.
 export const config = {
- githubUser: "codequestapk",
-githubRepo: "CodeQuest",
+  githubUser: "codequestapk",
+  githubRepo: "CodeQuest-Releases",
 };
 
 export function isConfigured() {
@@ -10,22 +10,19 @@ export function isConfigured() {
 
 const repo = () => `${config.githubUser}/${config.githubRepo}`;
 
-// Página de la última versión (sirve de respaldo para el botón).
 export function releasesPage() {
   return `https://github.com/${repo()}/releases/latest`;
 }
 
-// Página con todas las versiones.
 export function releasesAll() {
   return `https://github.com/${repo()}/releases`;
 }
 
-// API pública con las versiones y su contador de descargas.
 export function releasesApi() {
   return `https://api.github.com/repos/${repo()}/releases?per_page=100`;
 }
 
-// Historial de descargas guardado por GitHub Actions en el repositorio.
+// El historial de descargas sigue guardándose en codequest-web.
 export function historyUrl() {
-  return `https://raw.githubusercontent.com/${repo()}/main/data/downloads.json`;
+  return "https://raw.githubusercontent.com/codequestapk/codequest-web/main/data/downloads.json";
 }
